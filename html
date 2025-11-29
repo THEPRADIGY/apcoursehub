@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AP Course Hub</title>
+
+    <!-- Tailwind CSS -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Inter Font -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    
+
+    <style>
+
+        body {
+
+            font-family: 'Inter', sans-serif;
+
+            padding-top: 0; 
+
+        }
+
+        
+
+        /* Custom scrollbar for a sleek look */
+
+        ::-webkit-scrollbar {
+
+            width: 8px;
+
+        }
+
+        ::-webkit-scrollbar-track {
+
+            background: #0f172a; /* slate-900 */
+
+        }
+
+        ::-webkit-scrollbar-thumb {
+
+            background: #374151; /* gray-700 */
+
+            border-radius: 4px;
+
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+
+            background: #4b5563; /* gray-600 */
+
+        }
+
+
+
+        /* Difficulty Meter */
+
+        .difficulty-dot {
+
+            height: 14px;
+
+            width: 14px;
+
+            border-radius: 50%;
+
+            display: inline-block;
+
+            margin-right: 4px;
+
+            border: 2px solid #374151; /* gray-700 */
+
+        }
+
+        .difficulty-dot.filled {
+
+            background-color: #06b6d4; /* cyan-500 */
+
+            border-color: #06b6d4;
+
+        }
+
+
+
+        /* Custom datalist arrows */
+
+        input[list]::-webkit-calendar-picker-indicator {
+
+            opacity: 0;
+
+        }
+
+        
+
+        /* Controls wrapper is fixed block with shadow */
+
+        #controls-wrapper {
+
+            background-color: #1e293b; /* Slate-800 for contrast with body */
+
+            padding-top: 1.5rem;
+
+            padding-bottom: 1.5rem;
+
+            border-radius: 0.5rem;
+
+            margin-bottom: 2rem;
+
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+
+            border-bottom: 1px solid #374151;
+
+        }
+
+
+
+        /* Animation for course cards */
+
+        .course-entry {
+
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+        }
+
+        .course-entry:hover {
+
+            transform: translateY(-4px);
+
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+
+        }
+
+    </style>
+
+</head>
+
+<body class="bg-slate-900 text-gray-200 min-h-screen">
+
+    
+
+    <!-- Main App Container -->
+
+    <div id="app-screen" class="container mx-auto p-4 md:p-8 max-w-4xl">
+
+
+
+        <!-- Header (Title) -->
+
+        <header class="text-center mb-8">
+
+            <div class="flex justify-center items-center mb-2">
+
+                 <h1 class="text-4xl md:text-5xl font-extrabold text-white">
+
+                    AP Course Hub
+
+                </h1>
+
+            </div>
+
+            <p class="text-lg text-gray-400">Search, filter, and compare AP courses to plan your academic path.</p>
+
+        </header>
+
+
+
+        <!-- Dynamic Controls Container -->
+
+        <div id="controls-wrapper">
+
+            <div class="container mx-auto max-w-4xl px-4">
+
+                
+
+                <!-- Search Bar -->
+
+                <div class="relative max-w-2xl mx-auto mb-6">
+
+                    <input 
+
+                        type="text" 
+
+                        id="search-bar"
+
+                        list="course-list-main"
+
+                        placeholder="Search for a course or keyword..."
+
+                        class="w-full p-4 pl-12 bg-gray-800 border-2 border-gray-700 rounded-full text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all shadow-xl"
+
+                        onkeyup="applyFiltersAndSort()"
+
+                    >
+
+                    <!-- Search Icon -->
+
+                    <svg class="w-6 h-6 text-gray-500 absolute left-4 top-1/2 -translate-y-1/2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+
+                    </svg>
+
+                    <!-- Datalist for autocomplete -->
+
+                    <datalist id="course-list-main"></datalist>
+
+                </div>
+
+
+
+                <!-- Filters and Sort -->
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 justify-center">
+
+                    
+
+                    <!-- Category Filter -->
+
+                    <div class="col-span-1">
+
+                        <label for="category-filter" class="block text-sm font-medium text-gray-400 mb-1">Category</label>
+
+                        <select id="category-filter" onchange="applyFiltersAndSort()" class="w-full p-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+
+                            <option value="">All Categories</option>
+
+                            <!-- Options populated by JS -->
+
+                        </select>
+
+                    </div>
+
+                    
+
+                    <!-- Difficulty Filter (NEW FEATURE) -->
+
+                    <div class="col-span-1">
+
+                        <label for="difficulty-filter" class="block text-sm font-medium text-gray-400 mb-1">Min. Difficulty</label>
+
+                        <select id="difficulty-filter" onchange="applyFiltersAndSort()" class="w-full p-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+
+                            <option value="0">All</option>
+
+                            <option value="1">1 (Lightest)</option>
+
+                            <option value="2">2</option>
+
+                            <option value="3">3 (Average)</option>
+
+                            <option value="4">4</option>
+
+                            <option value="5">5 (Heaviest)</option>
+
+                        </select>
+
+                    </div>
+
+
+
+                    <!-- Sort By -->
+
+                    <div class="col-span-1">
+
+                        <label for="sort-by" class="block text-sm font-medium text-gray-400 mb-1">Sort By</label>
+
+                        <select id="sort-by" onchange="applyFiltersAndSort()" class="w-full p-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+
+                            <option value="title">Course Title (A-Z)</option>
+
+                            <option value="difficulty_desc">Difficulty (Highest)</option>
+
+                            <option value="difficulty_asc">Difficulty (Lowest)</option>
+
+                            <option value="hours_desc">Weekly Hours (Highest)</option>
+
+                            <option value="hours_asc">Weekly Hours (Lowest)</option>
+
+                            <option value="passrate_desc">Pass Rate (Highest)</option>
+
+                        </select>
+
+                    </div>
+
+                    
+
+                    <!-- Clear Filters Button (NEW FEATURE) -->
+
+                    <div class="col-span-1 flex items-end">
+
+                        <button onclick="clearFilters()" class="w-full p-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors shadow-lg">
+
+                            Clear Filters
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Difficulty Legend -->
+
+                <div class="mt-4 pt-3 border-t border-gray-800 text-sm text-gray-400 flex flex-wrap gap-x-4 gap-y-2 justify-center">
+
+                    <span class="font-semibold text-white">Legend:</span>
+
+                    <span class="text-cyan-400">Difficulty 1-5</span>
+
+                    <span>/</span>
+
+                    <span class="text-green-400">Score 5/4</span>
+
+                    <span>/</span>
+
+                    <span class="text-red-400">Score 1/2</span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        
+
+        <!-- Course List Container -->
+
+        <div id="course-list-container" class="space-y-10">
+
+            <!-- Course entries will be injected here by JavaScript -->
+
+        </div>
+
+
+
+    </div>
+
+
+
+    <!-- Application Logic -->
+
+    <script>
+
+        // --- STATIC COURSE DATA (Updated with clean resource formats) ---
+
+        const courseData = [
+
+            // Social Studies
+
+            { id: "apush", title: "AP U.S. History", category: "Social Studies", description: "A chronological and thematic survey of American history from the colonial period to the present. Focuses heavily on historical thinking skills and document analysis.", prerequisites: "Successful completion of 10th grade history or equivalent.", gradeLevel: "11th", difficulty: 4, weeklyHours: "7-9", usefulMajors: ["History", "Law/Pre-Law", "Education"], strengths: ["Provides a deep understanding of U.S. political and social development.", "Superb development of complex essay writing skills."], weaknesses: ["Extremely high workload and reading volume.", "Demands significant memorization of dates, terms, and events."], passRate: "50.1%", resources: [
+
+                { name: "Heimler's History", type: "YouTube" }, { name: "Official CED", type: "Document" }, { name: "Practice MCQ Sets", type: "Website" }, { name: "AP Daily Videos", type: "YouTube" }, { name: "AMSCO Review Book", type: "Textbook" }
+
+            ], scoreDistribution: { '5': '10%', '4': '17%', '3': '23%', '2': '30%', '1': '20%' } },
+
+            
+
+            { id: "apwh", title: "AP World History: Modern", category: "Social Studies", description: "A thematic, college-level survey of human history from c. 1200 CE to the present. Examines global connections and cultural interactions.", prerequisites: "Successful completion of 9th grade history or equivalent.", gradeLevel: "10th", difficulty: 4, weeklyHours: "6-8", usefulMajors: ["International Relations", "Anthropology", "Area Studies"], strengths: ["Develops a global perspective on history.", "Excellent foundation for future AP Social Studies courses."], weaknesses: ["The sheer *scope* of the content can be overwhelming.", "It's often the first AP course for students, requiring a tough adjustment to the pace."], passRate: "57.5%", resources: [
+
+                { name: "Heimler's History", type: "YouTube" }, { name: "Get a Five Guide", type: "Textbook" }, { name: "Albert.io", type: "Website" }, { name: "Official CED", type: "Document" }, { name: "Practice FRQs", type: "Document" }
+
+            ], scoreDistribution: { '5': '14%', '4': '22%', '3': '21%', '2': '25%', '1': '18%' } },
+
+            
+
+            { id: "apgov", title: "AP U.S. Government & Politics", category: "Social Studies", description: "A college-level, nonpartisan introduction to key political concepts, institutions, and policies in the U.S. government.", prerequisites: "Successful completion of AP U.S. History or concurrent enrollment.", gradeLevel: "12th", difficulty: 3, weeklyHours: "5-7", usefulMajors: ["Political Science", "Journalism", "Public Administration"], strengths: ["Creates a highly informed and engaged citizen.", "Very relevant content applicable to current events."], weaknesses: ["Requires memorization of 15 Required Foundational Documents.", "Requires memorization of 9 Foundational Supreme Court Cases."], passRate: "60.4%", resources: [
+
+                { name: "Heimler's History (Gov)", type: "YouTube" }, { name: "Fiveable", type: "Website" }, { name: "Foundational Docs Summary", type: "Document" }, { name: "Barron's Review Book", type: "Textbook" }, { name: "AP Daily Videos", type: "YouTube" }
+
+            ], scoreDistribution: { '5': '18%', '4': '22%', '3': '20%', '2': '22%', '1': '18%' } },
+
+            
+
+            { id: "appsych", title: "AP Psychology", category: "Social Studies", description: "An introductory course to the systematic and scientific study of behavior and mental processes of human beings and other animals.", prerequisites: "None listed; strong interest in science is helpful.", gradeLevel: "10th, 11th, or 12th", difficulty: 2, weeklyHours: "3-5", usefulMajors: ["Psychology", "Neuroscience", "Marketing"], strengths: ["Fascinating subject matter that applies to daily life.", "Accessible entry point to the AP curriculum."], weaknesses: ["Pure memorization of extensive vocabulary and names.", "The FRQs are often 'applied vocabulary' questions, requiring precise definitions."], passRate: "65.3%", resources: [
+
+                { name: "Mr. Sinn", type: "YouTube" }, { name: "Flashcard Sets", type: "Quizlet" }, { name: "The Princeton Review", type: "Textbook" }, { name: "Crash Course Psychology", type: "YouTube" }, { name: "AP Classroom Progress Checks", type: "Website" }
+
+            ], scoreDistribution: { '5': '20%', '4': '24%', '3': '21%', '2': '20%', '1': '15%' } },
+
+            
+
+            { id: "aphg", title: "AP Human Geography", category: "Social Studies", description: "A year-long elective course that introduces students to the systematic study of patterns and processes that have shaped human understanding, use, and alteration of Earth's surface.", prerequisites: "None; strong reading comprehension is beneficial.", gradeLevel: "9th", difficulty: 2, weeklyHours: "3-5", usefulMajors: ["Urban Planning", "Environmental Studies", "Logistics"], strengths: ["A fantastic introduction to college-level reading and analysis.", "Teaches 'geographical thinking' and spatial reasoning."], weaknesses: ["Vocabulary- and model-heavy.", "Can be a tough adjustment for some freshmen due to the college-level textbook."], passRate: "62.1%", resources: [
+
+                { name: "Mr. Sinn (APHG)", type: "YouTube" }, { name: "Model Summaries Sheet", type: "Document" }, { name: "Textbook Reading Guide", type: "Workbook" }, { name: "AP Daily Videos", type: "YouTube" }, { name: "Practice Maps/Models Quiz", type: "Website" }
+
+            ], scoreDistribution: { '5': '13%', '4': '24%', '3': '25%', '2': '20%', '1': '18%' } },
+
+            
+
+            { id: "apmicro", title: "AP Microeconomics", category: "Social Studies", description: "A one-semester course that examines the behavior of individual economic agents, including consumers, producers, and firms, within markets.", prerequisites: "None listed; concurrent enrollment in Macroeconomics is common.", gradeLevel: "12th", difficulty: 3, weeklyHours: "4-6", usefulMajors: ["Finance", "Business", "Economics"], strengths: ["Extremely high 'real-world' value for understanding business and consumer choice.", "The course is highly logical and graph-based."], weaknesses: ["Graphing and diagramming must be precise.", "The concepts of elasticity and market failure require abstract thinking."], passRate: "64.8%", resources: [
+
+                { name: "ACDC Economics (Jacob Clifford)", type: "YouTube" }, { name: "Micro FRQ Practice", type: "Document" }, { name: "Graphing Template Book", type: "Workbook" }, { name: "Mankiw Textbook Notes", type: "Textbook" }, { name: "AP Classroom Checks", type: "Website" }
+
+            ], scoreDistribution: { '5': '19%', '4': '20%', '3': '26%', '2': '20%', '1': '15%' } },
+
+            
+
+            { id: "apmacro", title: "AP Macroeconomics", category: "Social Studies", description: "A one-semester course that examines the aggregate economy, including the study of national income, unemployment, inflation, and economic growth.", prerequisites: "None listed; Microeconomics is often taken concurrently.", gradeLevel: "12th", difficulty: 3, weeklyHours: "4-6", usefulMajors: ["Economics", "Public Policy", "Finance"], strengths: ["Helps you understand the news and global economic policy.", "Highly logical once the main macroeconomic models are understood."], weaknesses: ["Also very graph-heavy (AS/AD, Loanable Funds, Money Market).", "Abstract concepts like the Federal Reserve's role can be challenging."], passRate: "62.5%", resources: [
+
+                { name: "ACDC Economics (Jacob Clifford)", type: "YouTube" }, { name: "Macro FRQ Practice", type: "Document" }, { name: "Graphing Template Book", type: "Workbook" }, { name: "Current Events Links", type: "Website" }, { name: "AP Daily Videos", type: "YouTube" }
+
+            ], scoreDistribution: { '5': '16%', '4': '21%', '3': '25%', '2': '20%', '1': '18%' } },
+
+            
+
+            { id: "apgovcomp", title: "AP Comparative Government & Politics", category: "Social Studies", description: "Examines the political structures and processes of six core countries (UK, China, Iran, Mexico, Nigeria, Russia), focusing on themes like sovereignty, power, and regime types.", prerequisites: "None listed; strong reading comprehension is beneficial.", gradeLevel: "12th", difficulty: 3, weeklyHours: "4-6", usefulMajors: ["International Relations", "Political Science", "Law"], strengths: ["Gives a deep understanding of global political diversity.", "Excellent preparation for international relations or poli-sci majors."], weaknesses: ["Requires memorizing details of multiple political systems.", "Less direct connection to day-to-day US news than AP Gov."], passRate: "66.2%", resources: [
+
+                { name: "Amoeba Sisters", type: "YouTube" }, { name: "Six-Country Comparison Chart", type: "Document" }, { name: "Constitutional Systems Notes", type: "Document" }, { name: "Practice FRQ Sets", type: "Website" }, { name: "Official CED", type: "Document" }
+
+            ], scoreDistribution: { '5': '18%', '4': '24%', '3': '24%', '2': '17%', '1': '17%' } },
+
+            
+
+            { id: "apeuro", title: "AP European History", category: "Social Studies", description: "An intensive study of the major events and cultural, political, and economic developments in Europe from 1450 to the present.", prerequisites: "Strong reading comprehension and essay writing skills.", gradeLevel: "11th or 12th", difficulty: 4, weeklyHours: "7-9", usefulMajors: ["History", "Classics", "Art History"], strengths: ["Excellent deep dive into Western civilization and its global impact.", "Great preparation for college history reading loads."], weaknesses: ["Large volume of required reading and essay writing.", "Covers a massive scope of information requiring thematic mastery."], passRate: "55.9%", resources: [
+
+                { name: "Heimler's History", type: "YouTube" }, { name: "Princeton Review", type: "Textbook" }, { name: "Practice SAQs and LEQs", type: "Document" }, { name: "Art History Connections", type: "Website" }, { name: "AP Daily Videos", type: "YouTube" }
+
+            ], scoreDistribution: { '5': '12%', '4': '18%', '3': '26%', '2': '24%', '1': '20%' } },
+
+
+
+            { id: "apaas", title: "AP African American Studies", category: "Social Studies", description: "An interdisciplinary course exploring the history, literature, arts, and political science of the African diaspora. Focuses on four units: Origins, Middle Passage, Freedom, and Movements.", prerequisites: "None; strong interest in interdisciplinary studies.", gradeLevel: "11th or 12th", difficulty: 3, weeklyHours: "5-7", usefulMajors: ["Africana Studies", "Sociology", "Education"], strengths: ["Highly relevant, modern content.", "Interdisciplinary approach develops broad analytical skills."], weaknesses: ["New course with less established past exam resources.", "Requires synthesizing information from multiple academic fields."], passRate: "68.0%", resources: [
+
+                { name: "Official CED", type: "Document" }, { name: "Primary Source Readings", type: "Website" }, { name: "The 1619 Project", type: "Podcast" }, { name: "Yale Open Courseware", type: "YouTube" }, { name: "Term & People Glossary", type: "Document" }
+
+            ], scoreDistribution: { '5': '15%', '4': '25%', '3': '28%', '2': '15%', '1': '17%' } },
+
+
+
+            { id: "apwha", title: "AP World History: Ancient (Mock)", category: "Social Studies", description: "A theoretical course covering world history from the Paleolithic era to c. 600 CE, focusing on the development of early complex societies and long-distance trade.", prerequisites: "Strong reading and analytical skills.", gradeLevel: "9th or 10th", difficulty: 3, weeklyHours: "5-7", usefulMajors: ["Archaeology", "Classics", "History"], strengths: ["Provides foundational knowledge for all subsequent history courses.", "Fascinating focus on early civilization development."], weaknesses: ["Heavy on ancient terminology and names.", "Source material can be fragmented or speculative."], passRate: "59.0%", resources: [
+
+                { name: "Crash Course History", type: "YouTube" }, { name: "Early Empires Timeline", type: "Document" }, { name: "Primary Source Analysis", type: "Workbook" }, { name: "Princeton Review", type: "Textbook" }, { name: "AP Daily Videos", type: "YouTube" }
+
+            ], scoreDistribution: { '5': '14%', '4': '20%', '3': '25%', '2': '22%', '1': '19%' } },
+
+            
+
+            // English
+
+            { id: "aplang", title: "AP English Language", category: "English", description: "Engages students in becoming skilled readers of nonfiction prose, including literary nonfiction, journalism, and essays, and effective writers of argument, synthesis, and analysis.", prerequisites: "Successful completion of 10th grade English.", gradeLevel: "11th", difficulty: 4, weeklyHours: "6-8", usefulMajors: ["Journalism", "Law/Pre-Law", "Communications"], strengths: ["Arguably the most useful class for college writing in any major.", "The 'Synthesis Essay' is fantastic preparation for research and citing."], weaknesses: ["100% nonfiction, which some students find less engaging than fiction.", "The writing tasks are demanding, requiring rhetorical analysis and sophisticated argumentation."], passRate: "59.3%", resources: [
+
+                { name: "The Garden of English", type: "YouTube" }, { name: "Rhetorical Analysis Workbook", type: "Workbook" }, { name: "Synthesis Essay Prompts", type: "Document" }, { name: "Sample Student Essays", type: "Website" }, { name: "Official CED", type: "Document" }
+
+            ], scoreDistribution: { '5': '10%', '4': '21%', '3': '28%', '2': '25%', '1': '16%' } },
+
+            
+
+            { id: "aplit", title: "AP English Literature", category: "English", description: "Engages students in the careful reading and critical analysis of imaginative literature (fiction, poetry, drama).", prerequisites: "Successful completion of AP English Language or equivalent.", gradeLevel: "12th", difficulty: 4, weeklyHours: "7-9", usefulMajors: ["English/Literature", "Philosophy", "Creative Writing"], strengths: ["Wonderful for students who love classic and contemporary literature.", "Sharpens analytical skills through close reading and interpretation."], weaknesses: ["The reading load is high and often includes complex, dense texts.", "Literary analysis can feel 'subjective' compared to STEM classes."], passRate: "55.7%", resources: [
+
+                { name: "The Garden of English (Lit)", type: "YouTube" }, { name: "Poetry Analysis Guide", type: "Document" }, { name: "Novel Summaries & Themes", type: "Website" }, { name: "Past Exam FRQs", type: "Document" }, { name: "SparkNotes for Context", type: "Website" }
+
+            ], scoreDistribution: { '5': '10%', '4': '17%', '3': '29%', '2': '24%', '1': '20%' } },
+
+            
+
+            { id: "apsem", title: "AP Seminar", category: "Capstone", description: "The first course in the AP Capstone program. Focuses on research, argumentation, and collaborative teamwork across multiple sources and perspectives.", prerequisites: "None listed; recommended for 10th or 11th grade.", gradeLevel: "10th or 11th", difficulty: 3, weeklyHours: "5-7", usefulMajors: ["Any Major", "Research", "Project Management"], strengths: ["Teaches critical skills for complex research and presentation.", "Excellent preparation for the rigorous AP Research course."], weaknesses: ["Success depends heavily on teamwork and managing long-term projects.", "The focus is less on content mastery and more on process mastery."], passRate: "81.9%", resources: [
+
+                { name: "AP Capstone Official", type: "Website" }, { name: "IRR Guide", type: "Document" }, { name: "Team Presentation Rubrics", type: "Document" }, { name: "Purdue OWL (Citations)", type: "Website" }, { name: "Sample Performance Tasks", type: "Document" }
+
+            ], scoreDistribution: { '5': '13%', '4': '22%', '3': '47%', '2': '13%', '1': '5%' } },
+
+
+
+            { id: "apresearch", title: "AP Research", category: "Capstone", description: "The second course in the AP Capstone program. Students independently design, plan, and conduct a year-long, research-based investigation to address a real-world problem.", prerequisites: "Successful completion of AP Seminar.", gradeLevel: "11th or 12th", difficulty: 5, weeklyHours: "9-11", usefulMajors: ["Any Major", "Academia", "Advanced Research"], strengths: ["Produces a high-quality, undergraduate-level research paper (4000-5000 words).", "Develops ultimate independent study and communication skills."], weaknesses: ["Extremely high time commitment; success is purely student-driven.", "The workload is massive and spans the entire year with minimal formal instruction."], passRate: "72.4%", resources: [
+
+                { name: "AP Research Official Guide", type: "Document" }, { name: "Statistical Analysis Tools", type: "Website" }, { name: "Academic Journal Examples", type: "Website" }, { name: "Literature Review Guide", type: "Document" }, { name: "IRR/PRE Score Samples", type: "Document" }
+
+            ], scoreDistribution: { '5': '11%', '4': '20%', '3': '41%', '2': '16%', '1': '12%' } },
+
+
+
+            // Science Courses
+
+            { id: "apbio", title: "AP Biology", category: "Science", description: "An introductory college-level biology course that explores the core scientific principles, theories, and processes that govern living organisms and biological systems.", prerequisites: "Successful completion of Biology and Chemistry.", gradeLevel: "11th or 12th", difficulty: 4, weeklyHours: "7-9", usefulMajors: ["Pre-Med", "Biology", "Nursing"], strengths: ["Robust foundation in modern biological concepts (evolution, cellular processes, genetics).", "Strong emphasis on 'doing science' through inquiry-based labs."], weaknesses: ["Daunting breadth *and* depth of content.", "The exam is about *applying* knowledge, not just recall."], passRate: "65.5%", resources: [
+
+                { name: "Bozeman Science", type: "YouTube" }, { name: "AP Bio Labs Manual", type: "Document" }, { name: "Unit Review Slides", type: "Document" }, { name: "Pearson Textbook Website", type: "Website" }, { name: "Essential Knowledge Sheets", type: "Document" }
+
+            ], scoreDistribution: { '5': '14%', '4': '24%', '3': '27%', '2': '20%', '1': '15%' } },
+
+            
+
+            { id: "apchem", title: "AP Chemistry", category: "Science", description: "Provides students with a college-level foundation in the fundamental principles and concepts of chemistry, focusing on analytical problem-solving.", prerequisites: "Successful completion of Chemistry and Algebra 2.", gradeLevel: "11th or 12th", difficulty: 5, weeklyHours: "8-10", usefulMajors: ["Chemical Engineering", "Biochemistry", "Materials Science"], strengths: ["The *best* preparation for a STEM college major.", "Builds powerful problem-solving and quantitative reasoning skills."], weaknesses: ["Extremely fast-paced and challenging curriculum.", "Concepts are highly abstract and require extensive practice."], passRate: "54.1%", resources: [
+
+                { name: "Abigail Giordano", type: "YouTube" }, { name: "Unit Review FRQs", type: "Document" }, { name: "Formula Sheet Practice", type: "Workbook" }, { name: "Stoichiometry Practice", type: "Website" }, { name: "Khan Academy (Electrochemistry)", type: "Website" }
+
+            ], scoreDistribution: { '5': '11%', '4': '17%', '3': '26%', '2': '22%', '1': '24%' } },
+
+            
+
+            { id: "apphysics1", title: "AP Physics 1", category: "Science", description: "An algebra-based, introductory college-level physics course that covers mechanics, rotational motion, waves, and basic circuits.", prerequisites: "Successful completion of Geometry; strong algebra skills are essential.", gradeLevel: "11th or 12th", difficulty: 5, weeklyHours: "8-10", usefulMajors: ["Engineering", "Physics", "Computer Science"], strengths: ["Teaches you to think like a physicist, using few, deep concepts.", "A great foundation for engineering or physics majors."], weaknesses: ["Notoriously difficult exam with an emphasis on conceptual reasoning.", "It's counter-intuitive; requires unlearning everyday notions about motion."], passRate: "48.2%", resources: [
+
+                { name: "Flipping Physics", type: "YouTube" }, { name: "C-Squared Tutorials", type: "YouTube" }, { name: "Conceptual Test Bank", type: "Website" }, { name: "Algebra Review Packet", type: "Workbook" }, { name: "AP Daily Videos", type: "YouTube" }
+
+            ], scoreDistribution: { '5': '8%', '4': '14%', '3': '26%', '2': '28%', '1': '24%' } },
+
+            
+
+            { id: "aphycmech", title: "AP Physics C: Mechanics", category: "Science", description: "A calculus-based course focusing on classical mechanics, including kinematics, Newton's laws, work, energy, and momentum.", prerequisites: "AP Calculus AB/BC or concurrent enrollment in Calculus BC.", gradeLevel: "12th", difficulty: 5, weeklyHours: "9-11", usefulMajors: ["Mechanical Engineering", "Aerospace Engineering", "Physics"], strengths: ["Equivalent to the first semester of university physics for STEM majors.", "Develops advanced problem-solving skills using calculus."], weaknesses: ["Highest level of mathematical rigor among AP Science courses.", "Very fast pace, requiring a strong calculus background."], passRate: "75.1%", resources: [
+
+                { name: "Michel van Biezen", type: "YouTube" }, { name: "Past Mechanics FRQ Solutions", type: "Document" }, { name: "Halliday & Resnick Problems", type: "Textbook" }, { name: "Calculus Review for Mechanics", type: "Workbook" }, { name: "Interactive Kinematics Sim", type: "Website" }
+
+            ], scoreDistribution: { '5': '28%', '4': '22%', '3': '25%', '2': '15%', '1': '10%' } },
+
+
+
+            { id: "aphye", title: "AP Physics C: Electricity & Magnetism", category: "Science", description: "A calculus-based course covering electricity and magnetism. Assumes proficiency in differential and integral calculus.", prerequisites: "AP Calculus AB/BC or concurrent enrollment in Calculus BC.", gradeLevel: "12th", difficulty: 5, weeklyHours: "8-10", usefulMajors: ["Electrical Engineering", "Physics", "Computer Engineering"], strengths: ["Provides highly transferable college credit for engineering/physics.", "Deep focus on complex mathematical modeling of physical phenomena."], weaknesses: ["The material is conceptually difficult and highly quantitative (calculus required).", "The pace is extremely quick, covering college material in one semester."], passRate: "70.2%", resources: [
+
+                { name: "Michel van Biezen", type: "YouTube" }, { name: "Griffiths Textbook Solutions", type: "Document" }, { name: "Past E&M FRQ Solutions", type: "Document" }, { name: "Calculus Review for E&M", type: "Workbook" }, { name: "Online Simulation Tools", type: "Website" }
+
+            ], scoreDistribution: { '5': '24%', '4': '20%', '3': '26%', '2': '15%', '1': '15%' } },
+
+
+
+            { id: "apphysics2", title: "AP Physics 2", category: "Science", description: "An algebra-based continuation of Physics 1, focusing on fluids, thermodynamics, electricity, magnetism, optics, and nuclear physics.", prerequisites: "AP Physics 1 or equivalent algebra-based physics.", gradeLevel: "12th", difficulty: 4, weeklyHours: "7-9", usefulMajors: ["Health Sciences", "Atmospheric Science"], strengths: ["Covers many fascinating and diverse topics (e.g., modern physics).", "The algebra-based approach is accessible to a wider range of students."], weaknesses: ["The breadth of topics is very large, requiring fast transitions between units.", "Still heavily conceptual, demanding deep understanding of physical laws."], passRate: "68.5%", resources: [
+
+                { name: "Flipping Physics 2", type: "YouTube" }, { name: "Thermal Physics FRQs", type: "Document" }, { name: "Geometric Optics Simulator", type: "Website" }, { name: "AP Daily Videos (Fluids)", type: "YouTube" }, { name: "Review Book (Fiveable)", type: "Textbook" }
+
+            ], scoreDistribution: { '5': '15%', '4': '25%', '3': '28%', '2': '17%', '1': '15%' } },
+
+            
+
+            { id: "apes", title: "AP Environmental Science", category: "Science", description: "An interdisciplinary course equivalent to a one-semester college course in environmental science. Covers biology, geology, chemistry, and policy.", prerequisites: "Successful completion of Biology and Chemistry is recommended.", gradeLevel: "11th or 12th", difficulty: 3, weeklyHours: "5-7", usefulMajors: ["Environmental Science", "Public Health", "Sustainability"], strengths: ["Extremely relevant and interesting subject matter (climate, resources, pollution).", "The 'math' is very simple (mostly dimensional analysis)."], weaknesses: ["Very broad; requires quick mastery of diverse subjects.", "You need to know a little bit about *everything*."], passRate: "58.9%", resources: [
+
+                { name: "Jordan Smedes (APES)", type: "YouTube" }, { name: "CED Review Sheet", type: "Document" }, { name: "Math Skills Practice", type: "Workbook" }, { name: "Unit Review Flashcards", type: "Quizlet" }, { name: "Current Events Articles", type: "Website" }
+
+            ], scoreDistribution: { '5': '11%', '4': '22%', '3': '26%', '2': '25%', '1': '16%' } },
+
+
+
+
+
+            // Math Courses
+
+            { id: "apprecalc", title: "AP Precalculus", category: "Math", description: "A course designed to formalize and extend the mathematical concepts of algebra and trigonometry, preparing students for the rigors of AP Calculus.", prerequisites: "Successful completion of Algebra 2.", gradeLevel: "10th or 11th", difficulty: 3, weeklyHours: "5-7", usefulMajors: ["Any STEM", "Finance", "Future Calculus Students"], strengths: ["Excellent bridge to Calculus, filling conceptual gaps in foundational math.", "Focuses heavily on function modeling and analytical reasoning."], weaknesses: ["The pace may feel slow for advanced math students.", "It's a new course, so past exam practice is limited."], passRate: "70.3%", resources: [
+
+                { name: "Official CED", type: "Document" }, { name: "Function Transformations Guide", type: "Workbook" }, { name: "Trigonometry Identities Sheet", type: "Document" }, { name: "Desmos Activities", type: "Website" }, { name: "AP Daily Videos", type: "YouTube" }
+
+            ], scoreDistribution: { '5': '15%', '4': '25%', '3': '30%', '2': '20%', '1': '10%' } },
+
+
+
+            { id: "apcalcab", title: "AP Calculus AB", category: "Math", description: "A full-year course in the calculus of functions of a single variable, including limits, derivatives, and integrals.", prerequisites: "Successful completion of Pre-Calculus.", gradeLevel: "11th or 12th", difficulty: 4, weeklyHours: "6-8", usefulMajors: ["Engineering", "Economics", "Computer Science"], strengths: ["A fundamental building block for nearly all STEM/Economics majors.", "Calculus is logical and highly rewarding when concepts click."], weaknesses: ["The pace is very fast, leaving little time to review underlying algebra.", "Requires a *rock-solid* algebra and trigonometry foundation."], passRate: "58.1%", resources: [
+
+                { name: "Professor Leonard", type: "YouTube" }, { name: "Paul's Online Notes", type: "Website" }, { name: "Past AB FRQ Solutions", type: "Document" }, { name: "Algebra/Trig Refresher", type: "Workbook" }, { name: "3-Step Derivative Guide", type: "Document" }
+
+            ], scoreDistribution: { '5': '19%', '4': '20%', '3': '19%', '2': '16%', '1': '26%' } },
+
+            
+
+            { id: "apcalcbc", title: "AP Calculus BC", category: "Math", description: "A full-year course that includes all topics in AP Calculus AB plus additional topics in advanced integration techniques, series, and parametric/polar equations.", prerequisites: "Successful completion of Pre-Calculus.", gradeLevel: "11th or 12th", difficulty: 5, weeklyHours: "8-10", usefulMajors: ["Mathematics", "Computer Science", "Physics"], strengths: ["Covers *two* semesters of college calculus, offering massive credit potential.", "You get an 'AB subscore' automatically."], weaknesses: ["The pace is *brutal*—it moves twice as fast as AB.", "The final units (Series) are conceptually very difficult."], passRate: "77.4%", resources: [
+
+                { name: "Professor Leonard (Calc 2)", type: "YouTube" }, { name: "Series Convergence Tests", type: "Document" }, { name: "Past BC FRQ Solutions", type: "Document" }, { name: "Khan Academy (Advanced Topics)", type: "Website" }, { name: "Online Series Calculator", type: "Website" }
+
+            ], scoreDistribution: { '5': '40%', '4': '19%', '3': '18%', '2': '14%', '1': '9%' } },
+
+            
+
+            { id: "apstats", title: "AP Statistics", category: "Math", description: "An introductory, non-calculus-based college-level statistics course that focuses on data analysis, study design, probability, and inference.", prerequisites: "Successful completion of Algebra 2.", gradeLevel: "11th or 12th", difficulty: 3, weeklyHours: "5-7", usefulMajors: ["Data Science", "Psychology", "Business"], strengths: ["Universally applicable for any college major and career.", "A great 'off-ramp' for students who want a math AP but not Calculus."], weaknesses: ["A 'writing class' disguised as a math class—heavy emphasis on clear explanations.", "You must memorize the *exact* conditions for various statistical tests."], passRate: "60.9%", resources: [
+
+                { name: "Stats Medic", type: "Website" }, 
+
+                { name: "P-Value and Hypothesis Tests", type: "Document" }, 
+
+                { name: "Practice Inference FRQs", type: "Document" }, 
+
+                { name: "TI-84 Calculator Guides", type: "YouTube" }, 
+
+                { name: "Formula Sheet Breakdown", type: "Document" }
+
+            ], scoreDistribution: { '5': '15%', '4': '22%', '3': '24%', '2': '20%', '1': '19%' } },
+
+
+
+            // CTE (Computer Science) Courses
+
+            { id: "apcsp", title: "AP Computer Science Principles", category: "CTE", description: "Introduces students to the essential ideas of computer science, digital information, and computational thinking using various tools and languages.", prerequisites: "Successful completion of Algebra 1.", gradeLevel: "9th, 10th, or 11th", difficulty: 2, weeklyHours: "3-5", usefulMajors: ["Any Major", "Information Technology", "Digital Media"], strengths: ["A great, gentle introduction to the field of computer science.", "The 'Create Performance Task' is a fun, creative coding project."], weaknesses: ["The exam's 'pseudocode' can be confusing for students used to real languages.", "Not a 'hard-core' programming class; focuses more on big concepts."], passRate: "70.8%", resources: [
+
+                { name: "Code.org", type: "Website" }, { name: "Create PT Guidelines", type: "Document" }, { name: "Cybersecurity Basics", type: "Website" }, { name: "Pseudocode Translator", type: "Website" }, { name: "AP Daily Videos", type: "YouTube" }
+
+            ], scoreDistribution: { '5': '16%', '4': '28%', '3': '27%', '2': '14%', '1': '15%' } },
+
+            
+
+            { id: "apcsa", title: "AP Computer Science A", category: "CTE", description: "Introduces students to computer science through programming, focusing on object-oriented programming using the Java language.", prerequisites: "AP CSP or previous programming experience is highly recommended.", gradeLevel: "10th, 11th, or 12th", difficulty: 4, weeklyHours: "6-8", usefulMajors: ["Software Engineering", "Computer Science", "Game Development"], strengths: ["You learn Java, one of the most widely used languages.", "Fantastic preparation for college-level introductory programming courses."], weaknesses: ["Learning Java syntax and object-oriented concepts is challenging.", "FRQs require you to write functional, compilable code."], passRate: "67.4%", resources: [
+
+                { name: "CodingBat", type: "Website" }, { name: "Practice FRQ Solutions (Java)", type: "Document" }, { name: "CodeHS Modules", type: "Website" }, { name: "Java Quick Reference", type: "Document" }, { name: "Past Exam Solutions", type: "Document" }
+
+            ], scoreDistribution: { '5': '24%', '4': '23%', '3': '20%', '2': '12%', '1': '21%' } },
+
+            
+
+            // World Language Courses
+
+            { id: "apspanish", title: "AP Spanish Language & Culture", category: "World Language", description: "Emphasizes communication by applying interpersonal, interpretive, and presentational modes of communication in real-life settings.", prerequisites: "Successful completion of Spanish 3 or equivalent proficiency.", gradeLevel: "11th or 12th", difficulty: 4, weeklyHours: "6-8", usefulMajors: ["Global Business", "Spanish", "Linguistics"], strengths: ["Moves students from 'knowing' Spanish to 'using' Spanish fluidly.", "Develops real-world communication skills across different media."], weaknesses: ["The exam is a *marathon* of reading, listening, and speaking.", "The 'simulated conversation' can be very stressful under timed conditions."], passRate: "59.6%", resources: [
+
+                { name: "Sr. Jordan", type: "YouTube" }, { name: "Simulated Conversation Practice", type: "Audio" }, { name: "Cultural Readings Archive", type: "Website" }, { name: "Presentational Writing Rubrics", type: "Document" }, { name: "Vocabulary Builder", type: "Quizlet" }
+
+            ], scoreDistribution: { '5': '11%', '4': '19%', '3': '29%', '2': '23%', '1': '18%' } },
+
+
+
+            { id: "apgerman", title: "AP German Language & Culture", category: "World Language", description: "Focuses on communication and cultural understanding in the German-speaking world through interpretive, interpersonal, and presentational tasks.", prerequisites: "Successful completion of German 3 or equivalent proficiency.", gradeLevel: "11th or 12th", difficulty: 4, weeklyHours: "6-8", usefulMajors: ["International Business", "European Studies", "Engineering (in Germany)"], strengths: ["Opens doors for study/work in Germany, Austria, and Switzerland.", "High focus on cultural comparisons and understanding."], weaknesses: ["German grammar structure is complex.", "Speaking section requires fast and accurate responses."], passRate: "65.5%", resources: [
+
+                { name: "Deutsche Welle", type: "Website" }, { name: "Grammar Review Guide", type: "Document" }, { name: "Listening Comprehension Practice", type: "Audio" }, { name: "Babbel for Vocab", type: "Website" }, { name: "Cultural Reading Pack", type: "Document" }
+
+            ], scoreDistribution: { '5': '19%', '4': '22%', '3': '24%', '2': '16%', '1': '19%' } },
+
+            
+
+            { id: "apitalian", title: "AP Italian Language & Culture", category: "World Language", description: "Develops Italian proficiency, enabling students to communicate and explore Italian culture through interpretive, interpersonal, and presentational modes.", prerequisites: "Successful completion of Italian 3 or equivalent proficiency.", gradeLevel: "11th or 12th", difficulty: 3, weeklyHours: "5-7", usefulMajors: ["Art History", "Fashion Design", "Culinary Arts"], strengths: ["Lower enrollment means a more focused classroom experience.", "Highly engaging culture component (art, food, history)."], weaknesses: ["Fewer readily available online resources than Spanish/French.", "Proficiency must be high to achieve a passing score."], passRate: "72.0%", resources: [
+
+                { name: "RaiPlay (Italian TV)", type: "YouTube" }, { name: "Grammar Textbook Exercises", type: "Workbook" }, { name: "Listening Practice Exams", type: "Audio" }, { name: "Italian News Articles", type: "Website" }, { name: "Official CED", type: "Document" }
+
+            ], scoreDistribution: { '5': '21%', '4': '26%', '3': '25%', '2': '15%', '1': '13%' } },
+
+            
+
+            { id: "apjapanese", title: "AP Japanese Language & Culture", category: "World Language", description: "Focuses on language skills necessary for understanding and communicating in Japanese, utilizing both spoken and written forms (Kanji, Hiragana, Katakana).", prerequisites: "Successful completion of Japanese 4 or equivalent.", gradeLevel: "11th or 12th", difficulty: 5, weeklyHours: "7-9", usefulMajors: ["East Asian Studies", "Tech/Gaming", "Linguistics"], strengths: ["Achieves a very high level of proficiency.", "Comprehensive exam tests all four language skills."], weaknesses: ["Extremely difficult for non-heritage speakers due to the required memory load for characters.", "The speaking and writing sections are technically demanding."], passRate: "83.7%", resources: [
+
+                { name: "Tofugu (Kanji)", type: "Website" }, { name: "Practice Conversation Prompts", type: "Audio" }, { name: "Review Book (Barron's)", type: "Textbook" }, { name: "Typing Practice Tool", type: "Website" }, { name: "AP Daily Videos", type: "YouTube" }
+
+            ], scoreDistribution: { '5': '48%', '4': '20%', '3': '16%', '2': '10%', '1': '6%' } },
+
+
+
+            { id: "aplatin", title: "AP Latin", category: "World Language", description: "Focuses on reading and translating passages from Caesar and Virgil, analyzing themes, and understanding historical and literary context.", prerequisites: "Successful completion of Latin 3 or 4.", gradeLevel: "12th", difficulty: 4, weeklyHours: "6-8", usefulMajors: ["Classics", "Pre-Law", "Medicine"], strengths: ["Deep dive into the foundations of Western literature and law.", "Excellent for sharpening English vocabulary and grammar."], weaknesses: ["Requires sustained memorization of grammar and large blocks of vocabulary.", "The translation section is highly precise and unforgiving of errors."], passRate: "72.8%", resources: [
+
+                { name: "Allen and Greenough Grammar", type: "Document" }, { name: "Caesar/Virgil Study Guides", type: "Website" }, { name: "Translation Worksheets", type: "Workbook" }, { name: "Vocabulary Flashcards", type: "Quizlet" }, { name: "Contextual History Videos", type: "YouTube" }
+
+            ], scoreDistribution: { '5': '16%', '4': '24%', '3': '33%', '2': '14%', '1': '13%' } },
+
+            
+
+            { id: "apchinese", title: "AP Chinese Language & Culture", category: "World Language", description: "An intermediate college-level course. Students apply interpersonal, interpretive, and presentational communication skills in Chinese.", prerequisites: "Successful completion of Chinese 4 or 5 or equivalent proficiency.", gradeLevel: "11th or 12th", difficulty: 5, weeklyHours: "7-9", usefulMajors: ["East Asian Studies", "International Relations", "Business"], strengths: ["Achieves a very high level of proficiency in reading, writing, and speaking.", "The exam is comprehensive and includes highly nuanced topics."], weaknesses: ["Very difficult for non-heritage speakers due to the required memory load.", "Typing in Chinese (Pinyin) is a specific skill that takes practice."], passRate: "83.7%", resources: [
+
+                { name: "GracefulMandarin", type: "YouTube" }, { name: "Pinyin Typing Practice", type: "Website" }, { name: "Cultural Topics Readings", type: "Document" }, { name: "Simulated Conversation Audio", type: "Audio" }, { name: "Character Review Flashcards", type: "Quizlet" }
+
+            ], scoreDistribution: { '5': '50%', '4': '20%', '3': '14%', '2': '8%', '1': '8%' } },
+
+
+
+            { id: "aps panlit", title: "AP Spanish Literature and Culture", category: "World Language", description: "Examines a specific canon of Spanish-language literary works from Spain, Latin America, and the US. Focuses on literary analysis and cultural context.", prerequisites: "AP Spanish Language or native proficiency.", gradeLevel: "12th", difficulty: 5, weeklyHours: "8-10", usefulMajors: ["Comparative Literature", "Spanish Studies", "Humanities"], strengths: ["Deepens understanding of Spanish and Latin American culture and history.", "Excellent preparation for humanities reading and analysis in college."], weaknesses: ["Very heavy reading load of dense, high-level literary texts.", "Literary analysis essays require complex thought and fluent writing."], passRate: "73.1%", resources: [
+
+                { name: "Curso de Literatura", type: "Website" }, { name: "Literary Analysis Guides", type: "Document" }, { name: "Required Readings Summary", type: "Document" }, { name: "Past Essay Prompts", type: "Document" }, { name: "Cultural Context Videos", type: "YouTube" }
+
+            ], scoreDistribution: { '5': '15%', '4': '20%', '3': '38%', '2': '15%', '1': '12%' } },
+
+
+
+            // Arts
+
+            { id: "apart", title: "AP Art History", category: "Arts", description: "Studies art from around the world across different eras, focusing on 250 required works. Develops visual analysis and contextual thinking.", prerequisites: "None; strong memorization skills are helpful.", gradeLevel: "11th or 12th", difficulty: 4, weeklyHours: "6-8", usefulMajors: ["Art History", "Architecture", "Museum Studies"], strengths: ["Broadens cultural knowledge and appreciation for visual arts.", "The content is visually engaging and covers global history."], weaknesses: ["Requires memorizing details for 250 specific works of art.", "Demands sophisticated understanding of artistic context and interpretation."], passRate: "61.3%", resources: [
+
+                { name: "Khan Academy", type: "Website" }, { name: "250 Works Flashcards", type: "Quizlet" }, { name: "Contextual Analysis Guide", type: "Document" }, { name: "Comparative Essay Rubrics", type: "Document" }, { name: "Smarthistory Videos", type: "YouTube" }
+
+            ], scoreDistribution: { '5': '15%', '4': '21%', '3': '25%', '2': '19%', '1': '20%' } },
+
+            
+
+            { id: "apmusictheory", title: "AP Music Theory", category: "Arts", description: "Develops the ability to recognize, understand, and describe the basic materials and processes of music through listening, sight-singing, and composition.", prerequisites: "Ability to read standard musical notation (treble and bass clef).", gradeLevel: "10th, 11th, or 12th", difficulty: 3, weeklyHours: "5-7", usefulMajors: ["Music Performance", "Music Composition", "Audio Engineering"], strengths: ["Provides a deep, analytical understanding of how music works.", "Develops valuable skills like sight-singing and dictation."], weaknesses: ["Requires a strong foundation in reading music notation.", "The exam includes a difficult aural component (listening and dictation)."], passRate: "63.9%", resources: [
+
+                { name: "MusicTheory.net", type: "Website" }, { name: "Aural Skills Practice", type: "Audio" }, { name: "Harmonic Dictation Workbook", type: "Workbook" }, { name: "Sight-Singing Exercises", type: "Document" }, { name: "Four-Part Writing Guide", type: "Document" }
+
+            ], scoreDistribution: { '5': '19%', '4': '20%', '3': '25%', '2': '17%', '1': '19%' } },
+
+            
+
+            { id: "ap2dart", title: "AP 2-D Art and Design", category: "Arts", description: "Students develop a portfolio of 15 pieces focusing on 2-D media (e.g., photography, digital art, graphic design) demonstrating skillful synthesis of materials, processes, and ideas.", prerequisites: "Previous art course work and strong dedication to portfolio development.", gradeLevel: "11th or 12th", difficulty: 3, weeklyHours: "5-7", usefulMajors: ["Graphic Design", "Visual Arts", "Marketing"], strengths: ["Allows high-level creativity and deep personal expression.", "The portfolio provides a tangible asset for college applications."], weaknesses: ["Requires sustained creative effort and independent work over the entire year.", "The portfolio assessment criteria can be challenging to meet without clear direction."], passRate: "79.5%", resources: [
+
+                { name: "College Board Official", type: "Website" }, { name: "Sustained Investigation Examples", type: "Document" }, { name: "Portfolio Submission Guide", type: "Document" }, { name: "Elements of Art Review", type: "YouTube" }, { name: "Digital Art Tutorials", type: "YouTube" }
+
+            ], scoreDistribution: { '5': '12%', '4': '28%', '3': '40%', '2': '10%', '1': '10%' } },
+
+
+
+            { id: "apdrawing", title: "AP Drawing", category: "Arts", description: "Students submit a portfolio demonstrating sustained investigation of drawing techniques, including mark-making, light and shadow, and composition.", prerequisites: "Previous experience in drawing and fine art.", gradeLevel: "11th or 12th", difficulty: 3, weeklyHours: "5-7", usefulMajors: ["Fine Arts", "Illustration", "Animation"], strengths: ["Focuses exclusively on the fundamentals of drawing.", "Portfolio is a strong application asset."], weaknesses: ["Critiques can be subjective and difficult to address quickly.", "Requires constant production of high-quality work."], passRate: "79.0%", resources: [
+
+                { name: "Drawing Fundamentals Course", type: "Website" }, { name: "Mark-Making Tutorials", type: "YouTube" }, { name: "Portfolio Examples", type: "Document" }, { name: "Shading Techniques Guide", type: "Document" }, { name: "Figure Drawing Resources", type: "Website" }
+
+            ], scoreDistribution: { '5': '15%', '4': '25%', '3': '39%', '2': '11%', '1': '10%' } },
+
+
+
+            { id: "ap3dart", title: "AP 3-D Art and Design", category: "Arts", description: "Students develop a portfolio focusing on 3-D media (e.g., sculpture, ceramics, architecture) demonstrating sophisticated use of materials, space, and form.", prerequisites: "Previous experience with 3D media (sculpture, ceramics, model-making).", gradeLevel: "11th or 12th", difficulty: 4, weeklyHours: "6-8", usefulMajors: ["Architecture", "Industrial Design", "Sculpture"], strengths: ["Focuses on tangible design and spatial reasoning.", "Portfolio is a high-value demonstration of skill."], weaknesses: ["Requires access to specialized equipment (kilns, workshop tools).", "Physical scale and complexity of work increase the time commitment."], passRate: "73.5%", resources: [
+
+                { name: "3D Art Official Guide", type: "Document" }, { name: "Ceramics Techniques Videos", type: "YouTube" }, { name: "Sculpture Material Guide", type: "Document" }, { name: "Architectural Modeling Tips", type: "Website" }, { name: "Design Critique Forum", type: "Website" }
+
+            ], scoreDistribution: { '5': '11%', '4': '22%', '3': '40%', '2': '15%', '1': '12%' } },
+
+
+
+        ]; 
+
+
+
+        // --- DOM ELEMENTS ---
+
+        const courseListContainer = document.getElementById('course-list-container');
+
+        const searchBar = document.getElementById('search-bar');
+
+        const datalist = document.getElementById('course-list-main');
+
+        const categoryFilter = document.getElementById('category-filter');
+
+        const difficultyFilter = document.getElementById('difficulty-filter'); // NEW
+
+        const sortBy = document.getElementById('sort-by');
+
+        
+
+        // --- CORE APP FUNCTIONS ---
+
+        
+
+        /**
+
+         * Creates the HTML for the difficulty dots (used for static display)
+
+         */
+
+        function getDifficultyDots(difficulty) {
+
+            let dots = '';
+
+            for (let i = 1; i <= 5; i++) {
+
+                const filled = (i <= difficulty) ? 'filled' : '';
+
+                dots += `<span class="difficulty-dot ${filled}"></span>`;
+
+            }
+
+            return dots;
+
+        }
+
+
+
+        /**
+
+         * Creates the HTML for the dynamic score distribution bar chart (NEW FEATURE).
+
+         */
+
+        function getScoreBars(scoreDistribution) {
+
+            const scores = ['5', '4', '3', '2', '1'].map(key => {
+
+                const percentage = parseFloat(scoreDistribution[key].replace('%', ''));
+
+                // Use a visual max of 50% for scaling to ensure bars don't exceed the container and are still relative.
+
+                const heightPercentage = Math.min(100, (percentage / 50) * 100); 
+
+                
+
+                let colorClass = 'bg-red-500'; 
+
+                if (key === '5') colorClass = 'bg-green-500';
+
+                else if (key === '4') colorClass = 'bg-green-400';
+
+                else if (key === '3') colorClass = 'bg-yellow-400';
+
+                else if (key === '2') colorClass = 'bg-orange-400';
+
+
+
+                return `
+
+                    <div class="flex flex-col items-center">
+
+                        <!-- Bar Container (h-20 is 80px) -->
+
+                        <div class="w-4 bg-gray-700 rounded-t-sm overflow-hidden flex items-end h-20">
+
+                            <!-- Dynamic Bar -->
+
+                            <div class="w-full ${colorClass} transition-all duration-500" style="height: ${heightPercentage}%;"></div>
+
+                        </div>
+
+                        <div class="text-xs mt-1 text-gray-400 font-bold">${key}</div>
+
+                        <div class="text-xs text-white font-mono">${percentage}%</div>
+
+                    </div>
+
+                `;
+
+            }).join('');
+
+
+
+            return `
+
+                <div class="flex justify-around items-end h-full">
+
+                    ${scores}
+
+                </div>
+
+            `;
+
+        }
+
+
+
+        /**
+
+         * Creates the HTML for a single, detailed course entry
+
+         */
+
+        function createCourseEntry(course) {
+
+            // Build sub-lists
+
+            const strengthsHTML = course.strengths.map(item => `<li class="ml-4">${item}</li>`).join('');
+
+            const weaknessesHTML = course.weaknesses.map(item => `<li class="ml-4">${item}</li>`).join('');
+
+            
+
+            // Generate resources list
+
+            const resourcesHTML = course.resources.map(item => `
+
+                <li class="flex items-center bg-gray-900 p-3 rounded-lg border border-gray-700">
+
+                    <span class="text-sm font-semibold text-cyan-400 w-24">${item.type}</span>
+
+                    <span class="text-white truncate" title="${item.name}">${item.name}</span>
+
+                </li>
+
+            `).join('');
+
+            
+
+            return `
+
+                <div class="course-entry bg-gray-800 p-6 md:p-8 rounded-2xl shadow-xl border border-gray-700">
+
+                    
+
+                    <!-- Header -->
+
+                    <div class="flex flex-col md:flex-row justify-between md:items-center mb-4 border-b border-gray-700 pb-4">
+
+                        <div>
+
+                            <div class="text-sm font-medium text-cyan-400 uppercase tracking-widest mb-1">${course.category}</div>
+
+                            <h3 class="text-3xl font-bold text-white">${course.title}</h3>
+
+                        </div>
+
+                        <div class="text-left md:text-right mt-3 md:mt-0 space-y-1">
+
+                            <div class="text-sm text-gray-400">
+
+                                Pass Rate (3+): <span class="font-bold text-green-400">${course.passRate}</span>
+
+                            </div>
+
+                            <div class="text-sm text-gray-400">
+
+                                Weekly Study: <span class="font-bold text-white">${course.weeklyHours} hrs</span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- Description -->
+
+                    <p class="text-gray-300 mb-6">${course.description}</p>
+
+                    
+
+                    <!-- 3-Column Responsive Info Grid -->
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+
+                        
+
+                        <!-- Col 1: Prerequisites & Grade Level -->
+
+                        <div class="md:col-span-1 space-y-4">
+
+                            <div class="bg-gray-900 p-4 rounded-lg border border-gray-700">
+
+                                <h4 class="font-semibold text-cyan-400 mb-1 text-sm">Prerequisites</h4>
+
+                                <p class="text-xs">${course.prerequisites}</p>
+
+                            </div>
+
+                            
+
+                            <div class="bg-gray-900 p-4 rounded-lg border border-gray-700">
+
+                                <h4 class="font-semibold text-cyan-400 mb-1 text-sm">Grade Level</h4>
+
+                                <p class="text-xs">${course.gradeLevel}</p>
+
+                            </div>
+
+
+
+                            <div class="bg-gray-900 p-4 rounded-lg border border-gray-700">
+
+                                <h4 class="font-semibold text-cyan-400 mb-1 text-sm">Difficulty Meter</h4>
+
+                                <div class="flex items-center pt-1 mb-1">
+
+                                    ${getDifficultyDots(course.difficulty)}
+
+                                </div>
+
+                                <p class="text-xs mt-1">Workload: <span class="font-bold text-white text-sm">${course.weeklyHours} hrs/wk</span></p>
+
+                            </div>
+
+                        </div>
+
+                        
+
+                        <!-- Col 2: Score Distribution Bar Chart (NEW VISUAL) -->
+
+                        <div class="md:col-span-2 bg-gray-900 p-4 rounded-lg border border-gray-700">
+
+                            <h4 class="font-semibold text-cyan-400 mb-3 text-sm text-center">Score Distribution (Approximate Percentages)</h4>
+
+                            ${getScoreBars(course.scoreDistribution)}
+
+                        </div>
+
+                    </div>
+
+                    
+
+                    <!-- Useful Majors (Full Width) -->
+
+                    <div class="bg-gray-700/50 p-4 rounded-lg mb-6 border border-gray-700">
+
+                        <h4 class="font-semibold text-cyan-300 mb-1 text-sm">Useful for Majors</h4>
+
+                        <p class="text-xs text-gray-200">${course.usefulMajors.join(', ')}</p>
+
+                    </div>
+
+
+
+                    <!-- Strengths and Weaknesses -->
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+
+                        <div><h3 class="text-xl font-semibold text-green-400 mb-3">Strengths</h3><ul class="list-disc space-y-2 text-gray-300">${strengthsHTML}</ul></div>
+
+                        <div><h3 class="text-xl font-semibold text-red-400 mb-3">Weaknesses</h3><ul class="list-disc space-y-2 text-gray-300">${weaknessesHTML}</ul></div>
+
+                    </div>
+
+                    
+
+                    <!-- Resources -->
+
+                    <div class="mb-6">
+
+                        <h3 class="text-xl font-semibold text-white mb-3">Top 5 Resources</h3>
+
+                        <ul class="space-y-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${resourcesHTML}</ul>
+
+                    </div>
+
+                </div>
+
+            `;
+
+        }
+
+        
+
+        /**
+
+         * Resets all filters and redisplays the full course list. (NEW FUNCTION)
+
+         */
+
+        window.clearFilters = function() {
+
+            searchBar.value = '';
+
+            categoryFilter.value = '';
+
+            difficultyFilter.value = '0';
+
+            sortBy.value = 'title';
+
+            applyFiltersAndSort();
+
+        }
+
+
+
+        /**
+
+         * Main function to filter and sort the courses based on current UI selections.
+
+         */
+
+        window.applyFiltersAndSort = function() {
+
+            try {
+
+                const query = searchBar.value.toLowerCase();
+
+                const selectedCategory = categoryFilter.value;
+
+                const minDifficulty = parseInt(difficultyFilter.value); // NEW
+
+                const sortKey = sortBy.value;
+
+
+
+                // 1. Filter
+
+                let filteredCourses = courseData.filter(course => {
+
+                    // Category Filter
+
+                    const categoryMatch = !selectedCategory || course.category === selectedCategory;
+
+                    
+
+                    // Difficulty Filter (Only include courses >= minDifficulty)
+
+                    const difficultyMatch = course.difficulty >= minDifficulty;
+
+
+
+                    // Search Filter (Includes Title, Category, ID, Description, and Majors)
+
+                    const searchMatch = course.title.toLowerCase().includes(query) || 
+
+                                        course.category.toLowerCase().includes(query) ||
+
+                                        course.id.toLowerCase().includes(query) ||
+
+                                        course.description.toLowerCase().includes(query) ||
+
+                                        course.usefulMajors.map(m => m.toLowerCase()).join(' ').includes(query);
+
+                                        
+
+                    return categoryMatch && difficultyMatch && searchMatch;
+
+                });
+
+                
+
+                // 2. Sort
+
+                filteredCourses.sort((a, b) => {
+
+                    switch (sortKey) {
+
+                        case 'title':
+
+                            return a.title.localeCompare(b.title);
+
+                        case 'difficulty_desc':
+
+                            return b.difficulty - a.difficulty;
+
+                        case 'difficulty_asc':
+
+                            return a.difficulty - b.difficulty;
+
+                        case 'hours_desc':
+
+                            // Extract the max hour from the "X-Y" string (e.g., 7-9 -> 9)
+
+                            const hoursA_desc = parseInt(a.weeklyHours.split('-')[1] || a.weeklyHours) || 0;
+
+                            const hoursB_desc = parseInt(b.weeklyHours.split('-')[1] || b.weeklyHours) || 0;
+
+                            return hoursB_desc - hoursA_desc;
+
+                        case 'hours_asc':
+
+                            // Extract the min hour from the "X-Y" string (e.g., 7-9 -> 7)
+
+                            const hoursA_asc = parseInt(a.weeklyHours.split('-')[0] || a.weeklyHours) || 0;
+
+                            const hoursB_asc = parseInt(b.weeklyHours.split('-')[0] || b.weeklyHours) || 0;
+
+                            return hoursA_asc - hoursB_asc;
+
+                        case 'passrate_desc':
+
+                            // Remove % and parse as float for sorting
+
+                            const rateA = parseFloat(a.passRate.replace('%', ''));
+
+                            const rateB = parseFloat(b.passRate.replace('%', ''));
+
+                            return rateB - rateA;
+
+                        default:
+
+                            return 0; // No sort
+
+                    }
+
+                });
+
+
+
+                // 3. Display
+
+                displayCourses(filteredCourses);
+
+            } catch (error) {
+
+                // Defensive catch to prevent the display from crashing silently
+
+                courseListContainer.innerHTML = `<p class="text-red-400 text-center text-lg mt-10 p-4 bg-gray-800 rounded-lg">An error occurred while trying to load the courses. Please try reloading the page.</p>`;
+
+                console.error("Error during filter/sort/display:", error);
+
+            }
+
+        }
+
+        
+
+        /**
+
+         * Renders a list of courses to the list container
+
+         */
+
+        function displayCourses(coursesToDisplay) {
+
+            courseListContainer.innerHTML = '';
+
+            if (coursesToDisplay.length === 0) {
+
+                courseListContainer.innerHTML = `<p class="text-gray-400 col-span-full text-center text-lg mt-10 p-4 bg-gray-800 rounde
+
